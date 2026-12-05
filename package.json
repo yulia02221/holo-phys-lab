@@ -1,0 +1,20 @@
+{
+  "name": "holo-phys-lab",
+  "private": true,
+  "version": "2.0.0",
+  "description": "全息物理实验室 — 初高中物理经典装置高精度仿真模拟器",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test": "node tests/run.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.1",
+    "vite-plugin-singlefile": "2.3.4"
+  }
+}
