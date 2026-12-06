@@ -21,6 +21,7 @@ import { meta as transformer, create as createTransformer } from './transformer/
 import { meta as oscilloscope, create as createOscilloscope } from './oscilloscope/index.js';
 import { meta as foucault, create as createFoucault } from './foucault/index.js';
 import { meta as cavendish, create as createCavendish } from './cavendish/index.js';
+import { meta as cradle, create as createCradle } from './cradle/index.js';
 import { meta as millikan, create as createMillikan } from './millikan/index.js';
 import { meta as lens, create as createLens } from './lens/index.js';
 import { meta as frankhertz, create as createFrankHertz } from './frankhertz/index.js';
@@ -48,6 +49,7 @@ export const EXPERIMENTS = [
   station(waves, 'mechanics', createWaves),
   station(foucault, 'mechanics', createFoucault),
   station(cavendish, 'mechanics', createCavendish),
+  station(cradle, 'mechanics', createCradle),
   station(gas, 'thermo', createGas),
   station(heatengine, 'thermo', createHeatEngine),
   station(hall, 'electromagnetism', createHall),
