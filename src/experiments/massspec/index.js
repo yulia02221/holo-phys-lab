@@ -972,6 +972,8 @@ export class MassSpecExperiment extends Experiment {
         s[P.G_SUMD + k] += d;
         s[P.G_TOTAL] += 1;
         if (Math.abs(d - dDec) <= DET_SLIT) s[P.G_SLIT] += 1;
+        // 离子打到探测屏：一声"嗒"
+        this.ctx.audio?.click?.({ gain: 0.22, freq: 3000 + Math.random() * 500, key: 'massspec', gap: 35 });
         this.lands.push({ d, z, t: this.time });
         if (this.lands.length > 96) this.lands.shift();
       } else {

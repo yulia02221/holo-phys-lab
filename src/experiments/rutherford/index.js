@@ -127,6 +127,7 @@ export class RutherfordExperiment extends Experiment {
     Object.assign(this, meta);
     this.camera = { position: [0.58, 1.56, 1.36], target: [0, 1.12, -0.1] };
     this.activePreset = 'gold60';
+    this._dragPlane = new THREE.Plane();
     this._labels = [];
     this._pts = []; // 记录点：{ theta, rate, theory, counts, time, target, model, E, thick }
     this._flashes = []; // 闪烁点：{ age, u, v }
@@ -738,6 +739,11 @@ export class RutherfordExperiment extends Experiment {
     s[S.TOT] += n;
     s[S.T] += h;
     s[S.TIME] += h;
+    if (n > 0) {
+      // 探测器（闪烁计数器）每记录一个 α 粒子"嗒"一声；计数率高时限频并降低音量
+      const rate = this.rateTheory(s[S.TH]);
+      this.ctx.audio?.click?.({ gain: rate > 80 ? 0.1 : rate > 25 ? 0.2 : 0.32, freq: 3200 + Math.random() * 600, key: 'rutherford', gap: rate > 80 ? 110 : rate > 25 ? 60 : 30 });
+    }
     const b = Math.min(NB - 1, Math.max(0, Math.floor(s[S.TH] / DEG / 5)));
     s[BIN_C + b] += n;
     s[BIN_T + b] += h;

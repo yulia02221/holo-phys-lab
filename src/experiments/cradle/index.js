@@ -48,6 +48,7 @@ export class CradleExperiment extends Experiment {
     Object.assign(this, meta);
     this.camera = { position: [0.3, 1.36, 1.2], target: [0, 1.13, 0] };
     this.activePreset = 'one';
+    this._dragPlane = new THREE.Plane();
     this._labels = [];
     this._pts = [];
     this._grab = null;
@@ -489,7 +490,14 @@ export class CradleExperiment extends Experiment {
   }
 
   _step(h) {
-    P.stepCradle(this.state, this._p(), h * this.params.rate);
+    const s = this.state;
+    const before = s[P.S.NCOL];
+    P.stepCradle(s, this._p(), h * this.params.rate);
+    if (s[P.S.NCOL] !== before) {
+      // 钢球碰撞：音量随接近速度变化，音高略带随机，避免连续碰撞听起来像电子音
+      const u = s[P.S.LAST_U];
+      this.ctx.audio?.impact?.({ gain: Math.min(0.9, 0.16 + u * 0.75), freq: 2400 + Math.random() * 800, dur: 0.1, key: 'cradle', gap: 22 });
+    }
   }
 
   record() {

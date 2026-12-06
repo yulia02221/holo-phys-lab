@@ -967,6 +967,8 @@ export class RelativityExperiment extends Experiment {
       s[GY2] = s[Y2];
       s[PHASE] = 1;
       s[FLASH] = 0;
+      // 碰撞声：弹性碰撞是清脆的"铛"，完全非弹性（质量增加、放热）更闷更响
+      this.ctx.audio?.impact?.({ gain: p.inelastic ? 0.8 : 0.55, freq: p.inelastic ? 1300 : 2300, dur: p.inelastic ? 0.25 : 0.12, key: 'relativity', gap: 80 });
       this._advance(Math.max(0, t1 - s[RUN_T0] - p.tc));
     } else {
       this._advance(h);

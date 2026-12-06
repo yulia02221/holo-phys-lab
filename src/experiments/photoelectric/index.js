@@ -1206,6 +1206,10 @@ export class PhotoelectricExperiment extends Experiment {
     s[I_COLL] += coll;
     s[I_RET] += ret;
     s[I_ALIVE] = alive;
+    if (reach > 0) {
+      // 光电子被阳极收集：电流计"嗒"声（光强越大越密）
+      this.ctx.audio?.click?.({ gain: 0.15, freq: 3400 + Math.random() * 500, key: 'photoelectric', gap: 55 });
+    }
     if (!this._sawCurrent && th.Emax > 0.05 * QE && s[I_RATE] * this._ip > 0.3 * th.Itotal) this._sawCurrent = true;
     if (this._sweep) this._advanceSweep(h, reach);
     if (this._hRun && this._hRun.phase === 'wait') {

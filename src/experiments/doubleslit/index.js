@@ -1026,6 +1026,7 @@ export class DoubleSlitExperiment extends Experiment {
     // —— 推进飞行中的光子，到达探测屏时落入直方图 ——
     const du = dt / T_FLIGHT;
     let alive = 0;
+    let landed = 0;
     for (let i = 0; i < MAXPH; i++) {
       const o = PH + i * STRIDE;
       if (s[o + 4] < 0.5) continue;
@@ -1037,6 +1038,7 @@ export class DoubleSlitExperiment extends Experiment {
       const y = s[o + 1];
       s[HIST + P.binIndex(y, SCREEN_HALF, BINS)] += 1;
       s[I_COUNT] += 1;
+      landed++;
       s[I_LASTY] = y;
       s[I_LASTZ] = s[o + 3];
       s[I_SUMY] += y;
@@ -1046,6 +1048,10 @@ export class DoubleSlitExperiment extends Experiment {
       if (this._landed.length < 4000) this._landed.push(y, s[o + 3]);
     }
     s[I_ALIVE] = alive;
+    if (landed > 0) {
+      // 单光子探测器：每个光子落到屏上"嗒"一声
+      this.ctx.audio?.click?.({ gain: 0.2, freq: 3600 + Math.random() * 500, key: 'doubleslit', gap: 32 });
+    }
   }
 
   // —— 测量（限频缓存）——

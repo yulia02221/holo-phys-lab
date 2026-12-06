@@ -849,6 +849,7 @@ export class CyclotronExperiment extends Experiment {
     const s = this.state;
     const dtPhys = h * this.params.rate * 1e-9; // 仿真秒 → 物理秒
     const st = s[S.STATUS];
+    const st0 = st;
     if (st < 0.5) {
       P.advance(this.model, s, dtPhys);
       if (s[S.STATUS] > 1.5) s[S.REINJ] = FLY_WAIT; // 离子丢失：稍后重新注入
@@ -869,6 +870,12 @@ export class CyclotronExperiment extends Experiment {
     }
     // 轨迹按物理步采样（离子每帧可走过十几厘米，只在渲染帧采样会把圆画成多边形）
     if (s[S.STATUS] < 1.5) this.trail._push(s[S.X], MID_Y, -s[S.Y]);
+    const a = this.ctx.audio;
+    if (a) {
+      if (st0 < 1.5 && s[S.STATUS] > 1.5) a.thump?.({ gain: 0.28, freq: 110, dur: 0.1, key: 'cyclotron', gap: 80 }); // 引出打到靶上
+      // 高频电源的嗡鸣：离子在加速时更明显
+      a.hum?.('cyclotron', { freq: 100, gain: s[S.STATUS] < 0.5 ? 0.02 : 0.008 });
+    }
   }
 
   /** 失谐量 (f_RF − f_c)/f_c */

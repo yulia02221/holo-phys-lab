@@ -828,6 +828,8 @@ export class OscillatorsExperiment extends Experiment {
   _step(h) {
     const s = this.state;
     P.step(s, h, this.p);
+    // 气垫导轨供气的轻微嘶声（真实气垫轨道的底噪）
+    this.ctx.audio?.hiss?.('oscillators', { gain: 0.007, freq: 2600, q: 0.6 });
     // 拍频任务：跟踪两端小车振幅能量占比的"高 → 低 → 高"
     if (s[P.S.beatStage] < 3) {
       const e = s[0] * s[0] + s[1] * s[1] + s[2] * s[2];

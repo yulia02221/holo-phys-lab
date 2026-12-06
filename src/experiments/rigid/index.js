@@ -786,6 +786,9 @@ export class RigidExperiment extends Experiment {
     const w2 = s[I_W + 1];
     const w3 = s[I_W + 2];
     const wmag = Math.hypot(w1, w2, w3);
+    // 高速旋转时的"呼呼"声：角速度越大音调越高、越响
+    const wk = Math.min(1, wmag / 30);
+    this.ctx.audio?.hum?.('rigid', { freq: 45 + 90 * wk, gain: 0.004 + 0.02 * wk });
     const L1 = p.I1 * w1;
     const L2 = p.I2 * w2;
     const L3 = p.I3 * w3;

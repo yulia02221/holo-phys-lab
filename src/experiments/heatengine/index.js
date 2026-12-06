@@ -76,6 +76,7 @@ export class HeatEngineExperiment extends Experiment {
     Object.assign(this, meta);
     this.camera = { position: [0.36, 1.42, 1.16], target: [0.02, 1.08, 0] };
     this.activePreset = 'ideal';
+    this._dragPlane = new THREE.Plane();
     this._labels = [];
     this._pts = []; // 记录点：{ x: Tc/Th, eta, etaC, W, Qh, rpm, regen, loss }
     this._pv = []; // 本循环的 (V, p, T, S) 轨迹
@@ -626,10 +627,18 @@ export class HeatEngineExperiment extends Experiment {
   _step(h) {
     const s = this.state;
     const g = this._g();
+    const phi0 = s[P.S.PHI];
     const done = P.stepEngine(s, g, h);
     this._stepN++;
     if (this._stepN % 2 === 0) {
       if (this._pv.length < 600) this._pv.push([s[P.S.V], s[P.S.P], s[P.S.T], s[P.S.ENT]]);
+    }
+    const a = this.ctx.audio;
+    if (a) {
+      // 活塞每经过一次止点"咚"一声（每转两次），转速越高越密
+      if (Math.floor(s[P.S.PHI] / Math.PI) !== Math.floor(phi0 / Math.PI)) a.thump?.({ gain: 0.24, freq: 75, dur: 0.09, key: 'heatengine', gap: 75 });
+      // 飞轮与连杆的低频轰鸣：频率随转速变化
+      a.hum?.('heatengine', { freq: Math.max(36, (this.params.rpm / 60) * 8), gain: 0.02 + 0.012 * Math.min(1, this.params.rpm / 600) });
     }
     if (done) {
       this._pvLast = this._pv;

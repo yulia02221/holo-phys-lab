@@ -1183,6 +1183,10 @@ export class FranckHertzExperiment extends Experiment {
     s[I_COLL] += coll;
     s[I_RET] += ret;
     s[I_ALIVE] = alive;
+    if (s[I_INEL] !== inel0) {
+      // 电子把汞原子激发到 4.9 eV：每次非弹性碰撞一声很轻的"嗒"
+      this.ctx.audio?.click?.({ gain: 0.15, freq: 2800 + Math.random() * 400, key: 'frankhertz', gap: 70 });
+    }
 
     if (this._sweep) this._advanceSweep(h);
   }

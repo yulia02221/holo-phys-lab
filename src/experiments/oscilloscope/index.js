@@ -95,6 +95,7 @@ export class OscilloscopeExperiment extends Experiment {
     Object.assign(this, meta);
     this.camera = { position: [0.5, 1.56, 1.42], target: [0.02, 1.08, 0] };
     this.activePreset = 'resonance';
+    this._dragPlane = new THREE.Plane();
     this._labels = [];
     this._m = {}; // measureCircuit 的输出对象
     this._bp = { x: 0, y: 0 }; // beamPoint 的输出对象

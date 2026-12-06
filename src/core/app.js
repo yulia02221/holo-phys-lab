@@ -9,6 +9,7 @@ import { createMaterials } from './materials.js';
 import { SimulationClock, StateHistory } from './simulation.js';
 import { LabelLayer, DragManager, Trail } from './interact.js';
 import { UI } from './ui.js';
+import { LabAudio } from './audio.js';
 import { EXPERIMENTS, CATEGORIES } from '../experiments/registry.js';
 
 export class App {
@@ -42,6 +43,8 @@ export class App {
 
     this.labels = new LabelLayer(labelRoot, this.camera);
     this.drag = new DragManager(canvas, this.camera, this.controls);
+    this.audio = new LabAudio();
+    this.drag.audio = this.audio;
     this.sim = new SimulationClock();
     this.history = new StateHistory();
 
@@ -76,6 +79,7 @@ export class App {
       mat: this.mats,
       labels: this.labels,
       drag: this.drag,
+      audio: this.audio,
       ui: {
         toast: (m, tone, ms) => this.ui.toast(m, tone, ms),
         onParamChanged: (k, v) => this.ui.onParamChanged(k, v),
@@ -92,6 +96,7 @@ export class App {
     if (this.current) {
       this.labels.clear();
       this.drag.clear();
+      this.audio.stopAll(); // 持续音（哼声、嘶声）不能带到下一个实验
       this.current.dispose();
       this.current = null;
     }
@@ -323,6 +328,8 @@ export class App {
       // ① 物理：最先执行，固定步长，优先级最高
       if (this.mode === 'reverse') this._advanceReverse(realDt);
       else this.sim.advance(realDt, (h, t) => this._step(h, t));
+      // 暂停或倒放时实验不再推进，持续音（哼声、嘶声）必须停掉
+      if ((this.sim.paused || this.mode === 'reverse') && this.audio.hasLoops()) this.audio.stopAll();
 
       // ② 画面同步（插值）
       exp.sync(this.mode === 'reverse' ? 1 : this.sim.alpha, realDt);
@@ -364,6 +371,8 @@ export class App {
       this._tween = null;
       this.current?.armTasks();
     });
+    // 浏览器要求用户手势后才能发声：任何一次点击 / 按键都尝试解锁音频
+    window.addEventListener('pointerdown', () => this.audio.unlock(), true);
     this.canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       this.ui.toast('图形上下文丢失，正在恢复…', 'warn', 6000);
@@ -371,8 +380,10 @@ export class App {
     window.addEventListener('keydown', (e) => {
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+      this.audio.unlock();
       const k = e.key;
-      if (k === ' ') {
+      if (k === 'm' || k === 'M') this.audio.setEnabled(!this.audio.enabled), this.ui.syncSound?.();
+      else if (k === ' ') {
         e.preventDefault();
         this.togglePlay();
       } else if (k === 'r' || k === 'R') this.reset();

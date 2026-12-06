@@ -713,6 +713,8 @@ export class CrtExperiment extends Experiment {
   _step(h) {
     const s = this.state;
     this._applySignals(s[S.SIGT] + h * this.params.rate);
+    // 高压电源与偏转系统的嗡鸣：阳极电压越高越响
+    this.ctx.audio?.hum?.('crt', { freq: 50, gain: 0.006 + 0.016 * Math.min(1, Math.abs(this.params.Ua) / 3) });
     if (this._sweep) this._advanceSweep(h);
   }
 

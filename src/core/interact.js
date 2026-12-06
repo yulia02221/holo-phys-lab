@@ -213,6 +213,7 @@ export class DragManager {
       /* ignore */
     }
     this._setRay(e);
+    this.audio?.tick?.('grab', 60); // 抓起可拖拽部件时的一声"嗒"
     const plane = this._planeFor(it);
     if (_ray.ray.intersectPlane(plane, _hit)) {
       if (it.keepOffset) this._offset.copy(it.object.getWorldPosition(_wpos)).sub(_hit);

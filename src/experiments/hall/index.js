@@ -1012,6 +1012,8 @@ export class HallExperiment extends Experiment {
     cp.vy = P.transverseDrift(vxv, tanVis, 1, ratio, sq);
     cp.vth = 0.55 * Math.abs(vxv) + 0.006;
     P.stepCarriers(s, CAR, N_CAR, RNG, h, cp);
+    // 励磁电流与电磁铁的嗡鸣：电流、磁场越大越响
+    this.ctx.audio?.hum?.('hall', { freq: 50, gain: 0.005 + 0.018 * Math.min(1, Math.abs(q.I) / 100) + 0.012 * Math.min(1, Math.abs(q.B) / 1.5) });
     this._flags(I, cosPhi, n, m, t);
   }
 

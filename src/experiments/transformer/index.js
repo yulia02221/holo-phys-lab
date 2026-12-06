@@ -1202,6 +1202,9 @@ export class TransformerExperiment extends Experiment {
     s[S.ETAM] += (th.eta - s[S.ETAM]) * km;
     s[S.PHIM] += (th.Phi - s[S.PHIM]) * (1 - Math.exp(-h / TAU_FLUX));
     s[S.P2M] += (th.P2 - s[S.P2M]) * (1 - Math.exp(-h / TAU_LAMP));
+    // 铁芯磁致伸缩的嗡鸣：频率是电源频率的两倍，电压越高、负载越重越响
+    const load = th.open ? 0.4 : 1;
+    this.ctx.audio?.hum?.('transformer', { freq: 2 * this.params.f, gain: 0.008 + 0.03 * Math.min(1, this.params.U1 / 20) * load });
     if (this._sweep) this._advanceSweep(h);
   }
 

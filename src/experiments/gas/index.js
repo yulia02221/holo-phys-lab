@@ -587,6 +587,17 @@ export class GasExperiment extends Experiment {
   _step(h) {
     this.gas.step(h * this.params.rate * 1e-3);
     this.state[this.state.length - 1] = this.gas.time;
+    const a = this.ctx.audio;
+    if (a) {
+      // 分子热运动的"嘶嘶"声：分子越多（压强越大）越响，温度越高音调越高
+      const T = this.gas.temperature();
+      a.hiss?.('gas', { gain: 0.006 + 0.022 * Math.min(1, this.gas.n / 400), freq: 1800 + 2.2 * T, q: 0.8 });
+      // 布朗粒子每被分子撞一次：一声很轻的"嗒"
+      if (this.gas.big.active && this._bigHits != null && this.gas.big.hits !== this._bigHits) {
+        this._bigHits = this.gas.big.hits;
+        a.click?.({ gain: 0.14, freq: 2200 + Math.random() * 300, key: 'gas-brown', gap: 90 });
+      }
+    }
   }
 
   // —— 统计 ——

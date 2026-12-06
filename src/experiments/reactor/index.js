@@ -1196,6 +1196,12 @@ export class ReactorExperiment extends Experiment {
       const fo = FLASH_BASE + i * 4;
       if (s[fo + 3] > 0) s[fo + 3] = Math.max(0, s[fo + 3] - dt / TAU_FLASH);
     }
+    if (fiss > 0) {
+      // 每次裂变：探测器"嗒"一声
+      this.ctx.audio?.click?.({ gain: 0.14, freq: 2500 + Math.random() * 500, key: 'reactor', gap: 60 });
+    }
+    // 冷却剂泵与堆芯的低频嗡鸣，功率越高越响（停堆后只剩泵的底噪）
+    this.ctx.audio?.hum?.('reactor', { freq: 50, gain: 0.008 + 0.03 * Math.min(1.5, Math.max(0, s[I_N])) });
 
     // —— 任务用的观测量（不属于仿真状态）——
     const n = s[I_N];

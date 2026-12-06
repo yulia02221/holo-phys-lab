@@ -35,6 +35,8 @@ const ICON = {
   cinema: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14"/></svg>',
   full: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',
   catalog: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>',
+  sound: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg>',
+  mute: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4z"/><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/></svg>',
   close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 };
 
@@ -84,6 +86,7 @@ export class UI {
     this._buildCenter();
     this._buildSettings();
     this._buildHelp();
+    this.syncSound();
   }
 
   _iconBtn(icon, title, onClick) {
@@ -106,6 +109,10 @@ export class UI {
       h('button', { class: 'drawer-btn', onClick: () => this.left.classList.toggle('open') }, '参数'),
       h('button', { class: 'drawer-btn', onClick: () => this.right.classList.toggle('open') }, '数据'),
       this._iconBtn('settings', '画面与性能设置', () => this.toggleSettings()),
+      (this.btnSound = this._iconBtn('sound', '声音开关 (M)', () => {
+        this.app.audio.setEnabled(!this.app.audio.enabled);
+        this.syncSound();
+      })),
       this._iconBtn('help', '使用帮助 (F1)', () => this.toggleHelp(true)),
       this.btnCinema,
       this._iconBtn('full', '全屏 (F)', () => this.app.toggleFullscreen())
@@ -281,7 +288,7 @@ export class UI {
       const chips = h('div', { class: 'chips' });
       this._presetDesc = h('div', { class: 'preset-desc' });
       for (const p of exp.presets) {
-        const b = h('button', { class: 'chip', title: p.desc || p.name, onClick: () => this.app.applyPreset(p.id) }, p.name);
+        const b = h('button', { class: 'chip', title: p.desc || p.name, onClick: () => (this.app.audio?.click?.({ gain: 0.3, freq: 2400, key: 'preset', gap: 60 }), this.app.applyPreset(p.id)) }, p.name);
         this._presetEls.set(p.id, b);
         chips.append(b);
       }
@@ -304,7 +311,7 @@ export class UI {
     if (exp.actions.length) {
       const row = h('div', { class: exp.actions.length > 2 ? 'btn-row' : 'btn-col' });
       for (const a of exp.actions) {
-        row.append(h('button', { class: `btn ${a.primary ? 'primary' : ''} ${a.warn ? 'warn' : ''}`, title: a.hint || '', onClick: () => { exp.armTasks(); a.run(exp); } }, a.label));
+        row.append(h('button', { class: `btn ${a.primary ? 'primary' : ''} ${a.warn ? 'warn' : ''}`, title: a.hint || '', onClick: () => { this.app.audio?.click?.({ gain: 0.28, freq: 2600, key: 'action', gap: 60 }); exp.armTasks(); a.run(exp); } }, a.label));
       }
       scroll.append(h('section', { class: 'sec' }, h('h3', { class: 'sec-h' }, '操作 · ACTIONS'), row));
     }
@@ -330,14 +337,14 @@ export class UI {
   _paramRow(exp, d) {
     if (d.type === 'toggle') {
       const el = h('div', { class: `toggle ${exp.params[d.key] ? 'on' : ''}`, title: d.hint || '' }, h('span', {}, d.label, d.hint ? h('small', {}, ` · ${d.hint}`) : null), h('span', { class: 'switch' }));
-      el.addEventListener('click', () => exp.setParam(d.key, !exp.params[d.key]));
+      el.addEventListener('click', () => (this.app.audio?.tick?.('toggle', 40), exp.setParam(d.key, !exp.params[d.key])));
       this._paramEls.set(d.key, { def: d, el });
       return el;
     }
     if (d.type === 'select') {
       const sel = h(
         'select',
-        { class: 'sel', onChange: () => exp.setParam(d.key, sel.value) },
+        { class: 'sel', onChange: () => (this.app.audio?.tick?.('select', 40), exp.setParam(d.key, sel.value)) },
         d.options.map((o) => h('option', { value: o.value, selected: String(exp.params[d.key]) === String(o.value) }, o.label))
       );
       this._paramEls.set(d.key, { def: d, sel });
@@ -356,6 +363,7 @@ export class UI {
       const v = fromSlider(range.value);
       num.value = fmtParam(v, d);
       setFill();
+      this.app.audio?.tick?.('slider', 55);
       exp.setParam(d.key, v);
     });
     const commit = () => {
@@ -676,6 +684,17 @@ export class UI {
     for (const [b, v] of this.qbtns) b.classList.toggle('active', Math.abs(v - ts) < v * 0.03);
   }
 
+  /** 声音开关按钮的图标与状态同步（顶栏按钮与 M 键共用） */
+  syncSound() {
+    const on = this.app.audio?.enabled !== false;
+    if (!this.btnSound) return;
+    this.btnSound.innerHTML = ICON[on ? 'sound' : 'mute'];
+    this.btnSound.classList.toggle('off', !on);
+    const title = on ? '声音：开 (M)' : '声音：关 (M)';
+    this.btnSound.title = title;
+    this.btnSound.setAttribute('aria-label', title);
+  }
+
   // ------------------------------------------------------------------------
   // 提示
   _showTip() {
@@ -779,6 +798,7 @@ export class UI {
           h('div', {}, h('span', {}, '演示模式（隐藏面板）'), h('span', { class: 'kbd' }, 'H')),
           h('div', {}, h('span', {}, '全屏'), h('span', { class: 'kbd' }, 'F')),
           h('div', {}, h('span', {}, '慢放 / 正常'), h('span', { class: 'kbd' }, 'S')),
+          h('div', {}, h('span', {}, '声音开关（碰撞、计数、电磁嗡鸣等）'), h('span', { class: 'kbd' }, 'M')),
           h('div', {}, h('span', {}, '打开帮助'), h('span', { class: 'kbd' }, 'F1'))
         ),
         h('h4', {}, '关于精度'),

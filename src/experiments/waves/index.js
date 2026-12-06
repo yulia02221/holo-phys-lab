@@ -867,6 +867,9 @@ export class WavesExperiment extends Experiment {
     const f = this.field;
     const s = this.state;
     P.step(f);
+    // 振源电机的嗡鸣：有波源且振幅不为零时才响，振幅越大越响
+    const amp = this.params.mode > 0 ? this.params.amp : 0;
+    this.ctx.audio?.hum?.('waves', { freq: 50, gain: amp > 0 ? 0.006 + 0.014 * Math.min(1, amp / 8) : 0 });
     this._stepCount++;
     if (this._stepCount % MEAN_EVERY === 0) P.removeMean(f);
     if (this.srcA) {

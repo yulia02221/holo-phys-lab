@@ -1064,6 +1064,10 @@ export class CloudChamberExperiment extends Experiment {
     s[I_ALIVE] = alive;
     s[I_COUNT] += emit;
     s[I_ION] += ionStep;
+    if (emit > 0) {
+      // 放射源每放出一个粒子：一声很轻的"嗒"（活度高时由限频自动压低密度）
+      this.ctx.audio?.click?.({ gain: 0.15, freq: 4300 + Math.random() * 400, key: 'cloudchamber', gap: 50 });
+    }
     const k = Math.min(1, dt / 0.5);
     s[I_RATE] += (emit / dt - s[I_RATE]) * k;
     s[I_IONR] += (ionStep / dt - s[I_IONR]) * k;
