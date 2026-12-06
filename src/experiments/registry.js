@@ -2,6 +2,12 @@
 import { meta as chaos, create as createChaos } from './chaos/index.js';
 import { meta as orbit, create as createOrbit } from './orbit/index.js';
 import { meta as relativity, create as createRelativity } from './relativity/index.js';
+import { meta as maxwell, create as createMaxwell } from './maxwell/index.js';
+import { meta as gyro, create as createGyro } from './gyro/index.js';
+import { meta as bridge, create as createBridge } from './bridge/index.js';
+import { meta as helmholtz, create as createHelmholtz } from './helmholtz/index.js';
+import { meta as polarize, create as createPolarize } from './polarize/index.js';
+import { meta as hydrogen, create as createHydrogen } from './hydrogen/index.js';
 import { meta as oscillators, create as createOscillators } from './oscillators/index.js';
 import { meta as rigid, create as createRigid } from './rigid/index.js';
 import { meta as waves, create as createWaves } from './waves/index.js';
@@ -72,4 +78,10 @@ export const EXPERIMENTS = [
   station(reactor, 'atomic', createReactor),
   station(rutherford, 'atomic', createRutherford),
   station(relativity, 'relativity', createRelativity),
+  station(maxwell, 'mechanics', createMaxwell),
+  station(gyro, 'mechanics', createGyro),
+  station(bridge, 'electromagnetism', createBridge),
+  station(helmholtz, 'electromagnetism', createHelmholtz),
+  station(polarize, 'optics', createPolarize),
+  station(hydrogen, 'atomic', createHydrogen),
 ];
