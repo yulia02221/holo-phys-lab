@@ -8,6 +8,12 @@ import { meta as bridge, create as createBridge } from './bridge/index.js';
 import { meta as helmholtz, create as createHelmholtz } from './helmholtz/index.js';
 import { meta as polarize, create as createPolarize } from './polarize/index.js';
 import { meta as hydrogen, create as createHydrogen } from './hydrogen/index.js';
+import { meta as refract, create as createRefract } from './refract/index.js';
+import { meta as thinfilm, create as createThinfilm } from './thinfilm/index.js';
+import { meta as singleslit, create as createSingleslit } from './singleslit/index.js';
+import { meta as compton, create as createCompton } from './compton/index.js';
+import { meta as davisson, create as createDavisson } from './davisson/index.js';
+import { meta as decay, create as createDecay } from './decay/index.js';
 import { meta as oscillators, create as createOscillators } from './oscillators/index.js';
 import { meta as rigid, create as createRigid } from './rigid/index.js';
 import { meta as waves, create as createWaves } from './waves/index.js';
@@ -84,4 +90,10 @@ export const EXPERIMENTS = [
   station(helmholtz, 'electromagnetism', createHelmholtz),
   station(polarize, 'optics', createPolarize),
   station(hydrogen, 'atomic', createHydrogen),
+  station(refract, 'optics', createRefract),
+  station(thinfilm, 'optics', createThinfilm),
+  station(singleslit, 'optics', createSingleslit),
+  station(compton, 'atomic', createCompton),
+  station(davisson, 'atomic', createDavisson),
+  station(decay, 'atomic', createDecay),
 ];
